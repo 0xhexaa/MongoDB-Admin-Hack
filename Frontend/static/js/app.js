@@ -473,56 +473,119 @@ async function runInjection() {
   } catch(e) { termLine('injectTerminal', `[!] ${e.message}`, 'err'); }
 }
 
-// ── DANGER ZONE ────────────────────────────────
+// ── HELPERS ────────────────────────────────
+function val(id) {
+  return document.getElementById(id)?.value?.trim();
+}
+
+// ── DANGER ACTIONS ────────────────────────────────
+
 async function dangerDeleteDoc() {
-  const id = val('deleteDocId');
-  if (!id) { toast('Enter a document ID', 'warn'); return; }
+  const id = val('dangerDeleteDocId');
+
+  if (!id) {
+    toast('Enter a document ID', 'warn');
+    return;
+  }
+
   if (!confirm(`Delete document ${id}?`)) return;
-  await dangerCall('/db/delete_doc', { db: STATE.currentDb, col: STATE.currentCol, doc_id: id });
+
+  await dangerCall('/db/delete_doc', {
+    db: STATE.currentDb,
+    col: STATE.currentCol,
+    doc_id: id
+  });
+
   loadDocuments();
 }
 
 async function dangerDeleteAll() {
-  if (!STATE.currentCol) { toast('Select a collection first', 'warn'); return; }
+  if (!STATE.currentCol) {
+    toast('Select a collection first', 'warn');
+    return;
+  }
+
   if (!confirm(`Delete ALL documents in ${STATE.currentCol}? This cannot be undone.`)) return;
-  await dangerCall('/db/delete_all', { db: STATE.currentDb, col: STATE.currentCol });
+
+  await dangerCall('/db/delete_all', {
+    db: STATE.currentDb,
+    col: STATE.currentCol
+  });
+
   loadDocuments();
 }
 
 async function dangerDropCollection() {
-  if (!STATE.currentCol) { toast('Select a collection first', 'warn'); return; }
+  if (!STATE.currentCol) {
+    toast('Select a collection first', 'warn');
+    return;
+  }
+
   if (!confirm(`Drop collection "${STATE.currentCol}"? This cannot be undone.`)) return;
-  await dangerCall('/db/drop_collection', { db: STATE.currentDb, col: STATE.currentCol });
+
+  await dangerCall('/db/drop_collection', {
+    db: STATE.currentDb,
+    col: STATE.currentCol
+  });
+
   loadCollections();
 }
 
 async function dangerDropDatabase() {
-  if (!STATE.currentDb) { toast('Select a database first', 'warn'); return; }
+  if (!STATE.currentDb) {
+    toast('Select a database first', 'warn');
+    return;
+  }
+
   if (!confirm(`Drop database "${STATE.currentDb}"? ALL data will be permanently lost.`)) return;
-  await dangerCall('/db/drop_database', { db: STATE.currentDb });
+
+  await dangerCall('/db/drop_database', {
+    db: STATE.currentDb
+  });
+
   refreshDbs();
 }
 
 async function dangerBackdoor() {
-  const user = val('backdoorUser');
-  const pass = val('backdoorPass');
-  if (!user || !pass) { toast('Enter username and password', 'warn'); return; }
-  if (!confirm(`Create backdoor user "${user}"?`)) return;
-  await dangerCall('/db/create_user', { username: user, password: pass, role: 'root' });
+  const user = val('dangerBackdoorUser');
+  const pass = val('dangerBackdoorPass');
+
+  if (!user || !pass) {
+    toast('Enter username and password', 'warn');
+    return;
+  }
+
+  await dangerCall('/db/create_user', {
+    username: user,
+    password: pass,
+    role: 'root'
+  });
 }
 
 async function dangerEscalate() {
-  const user = val('escalateUser');
-  if (!user) { toast('Enter a username', 'warn'); return; }
+  const user = val('dangerEscalateUser');
+
+  if (!user) {
+    toast('Enter a username', 'warn');
+    return;
+  }
+
   if (!confirm(`Escalate privileges for "${user}"?`)) return;
-  await dangerCall('/db/escalate', { username: user });
+
+  await dangerCall('/db/escalate', {
+    username: user
+  });
 }
+
+// ── CORE CALL ────────────────────────────────
 
 async function dangerCall(endpoint, body) {
   clearTerminal('dangerTerminal');
   termLine('dangerTerminal', `[*] → ${endpoint}`, 'info');
+
   try {
     const res = await api(endpoint, body);
+
     if (res.status === 'ok') {
       termLine('dangerTerminal', `[+] ${res.message || 'Done'}`, 'hit');
       toast(res.message || 'Done', 'ok');
@@ -530,7 +593,7 @@ async function dangerCall(endpoint, body) {
       termLine('dangerTerminal', `[-] ${res.message}`, 'err');
       toast(res.message, 'err');
     }
-  } catch(e) {
+  } catch (e) {
     termLine('dangerTerminal', `[!] ${e.message}`, 'err');
     toast(e.message, 'err');
   }

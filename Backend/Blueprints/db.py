@@ -160,7 +160,6 @@ async def drop_database(request: Request):
 
 @blueprint.route("/users", methods=["GET"])
 async def get_users(request: Request):
-
     try:
         users = mongodb_service.get_users()
         return response.json({"status": "ok", "data": users})

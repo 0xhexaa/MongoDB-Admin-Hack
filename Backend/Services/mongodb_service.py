@@ -189,12 +189,14 @@ class MongoDBService:
         return info
     
     def get_users(self) -> List[Dict]:
-
         if not self.is_connected():
             return []
         try:
             admin_db = self.client['admin']
-            users = list(admin_db.system.users.find({}, {'_id': 0, 'password': 0}))
+            users = list(admin_db.system.users.find(
+                {}, 
+                {'_id': 0, 'credentials': 0}  
+            ))
             return users
         except Exception as e:
             logger.error(f"Get users failed: {e}")

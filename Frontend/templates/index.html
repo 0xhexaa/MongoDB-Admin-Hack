@@ -431,52 +431,60 @@
 
       <div class="danger-grid">
 
-        <div class="danger-card">
-          <div class="danger-card-title">Delete Selected Document</div>
-          <div class="danger-card-desc">Removes the currently selected document from the active collection.</div>
-          <div class="form-group" style="margin-bottom:0.75rem">
+        <!-- ── DANGER ZONE ──────────────────────────────── -->
+
+        <div class="danger-card" id="dangerDeleteDocCard">
+        <div class="danger-card-title">Delete Selected Document</div>
+        <div class="danger-card-desc">Removes the currently selected document from the active collection.</div>
+        <div class="form-group" style="margin-bottom:0.75rem">
             <label>Document ID</label>
-            <input type="text" id="deleteDocId" placeholder="64f3a..." />
-          </div>
-          <button class="btn btn-danger small" onclick="dangerDeleteDoc()">Delete Document</button>
+            <input type="text" id="dangerDeleteDocId" placeholder="64f3a..." />
+        </div>
+        <button class="btn btn-danger small" onclick="dangerDeleteDoc()">Delete Document</button>
         </div>
 
-        <div class="danger-card">
-          <div class="danger-card-title">Delete All Documents</div>
-          <div class="danger-card-desc">Wipes all documents in the selected collection. Schema is preserved.</div>
-          <button class="btn btn-danger small" onclick="dangerDeleteAll()">Delete All in Collection</button>
+        <div class="danger-card" id="dangerDeleteAllCard">
+        <div class="danger-card-title">Delete All Documents</div>
+        <div class="danger-card-desc">Wipes all documents in the selected collection. Schema is preserved.</div>
+        <button class="btn btn-danger small" onclick="dangerDeleteAll()">Delete All in Collection</button>
         </div>
 
-        <div class="danger-card">
-          <div class="danger-card-title">Drop Collection</div>
-          <div class="danger-card-desc">Completely removes the selected collection including all documents and indexes.</div>
-          <button class="btn btn-danger small" onclick="dangerDropCollection()">Drop Collection</button>
+        <div class="danger-card" id="dangerDropCollectionCard">
+        <div class="danger-card-title">Drop Collection</div>
+        <div class="danger-card-desc">Completely removes the selected collection including all documents and indexes.</div>
+        <button class="btn btn-danger small" onclick="dangerDropCollection()">Drop Collection</button>
         </div>
 
-        <div class="danger-card">
-          <div class="danger-card-title">Drop Database</div>
-          <div class="danger-card-desc">Permanently deletes the entire selected database and all its contents.</div>
-          <button class="btn btn-danger small" onclick="dangerDropDatabase()">Drop Database</button>
+        <div class="danger-card" id="dangerDropDatabaseCard">
+        <div class="danger-card-title">Drop Database</div>
+        <div class="danger-card-desc">Permanently deletes the entire selected database and all its contents.</div>
+        <button class="btn btn-danger small" onclick="dangerDropDatabase()">Drop Database</button>
         </div>
 
-        <div class="danger-card">
-          <div class="danger-card-title">Create Backdoor User</div>
-          <div class="danger-card-desc">Inserts a new admin user into the admin database for persistent access.</div>
-          <div class="form-row" style="margin-bottom:0.75rem">
-            <div class="form-group"><label>Username</label><input type="text" id="backdoorUser" placeholder="svc_admin" /></div>
-            <div class="form-group"><label>Password</label><input type="password" id="backdoorPass" placeholder="••••••••" /></div>
-          </div>
-          <button class="btn btn-danger small" onclick="dangerBackdoor()">Create Backdoor User</button>
+        <div class="danger-card" id="dangerBackdoorCard">
+        <div class="danger-card-title">Create Backdoor User</div>
+        <div class="danger-card-desc">Inserts a new admin user into the admin database for persistent access.</div>
+        <div class="form-row" style="margin-bottom:0.75rem">
+            <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="dangerBackdoorUser" placeholder="svc_admin" />
+            </div>
+            <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="dangerBackdoorPass" placeholder="••••••••" />
+            </div>
+        </div>
+        <button class="btn btn-danger small" onclick="dangerBackdoor()">Create Backdoor User</button>
         </div>
 
-        <div class="danger-card">
-          <div class="danger-card-title">Escalate Privileges</div>
-          <div class="danger-card-desc">Attempt to grant the connected user root / dbOwner role on all databases.</div>
-          <div class="form-group" style="margin-bottom:0.75rem">
+        <div class="danger-card" id="dangerEscalateCard">
+        <div class="danger-card-title">Escalate Privileges</div>
+        <div class="danger-card-desc">Attempt to grant the connected user root / dbOwner role on all databases.</div>
+        <div class="form-group" style="margin-bottom:0.75rem">
             <label>Target User</label>
-            <input type="text" id="escalateUser" placeholder="username to escalate" />
-          </div>
-          <button class="btn btn-danger small" onclick="dangerEscalate()">Escalate</button>
+            <input type="text" id="dangerEscalateUser" placeholder="username to escalate" />
+        </div>
+        <button class="btn btn-danger small" onclick="dangerEscalate()">Escalate</button>
         </div>
 
       </div>
