@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hexa — MongoDB Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- SCANLINES -->
+<div class="scanlines"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">H</div>
+    <div class="logo-text">HEXA<span>LAB</span></div>
+  </div>
+
+  <div class="connection-status" id="connStatus">
+    <div class="status-dot" id="statusDot"></div>
+    <div class="status-info">
+      <div class="status-label" id="statusLabel">Disconnected</div>
+      <div class="status-host" id="statusHost">—</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-tab="config">
+      <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.22 4.22l1.42 1.42M14.36 14.36l1.42 1.42M4.22 15.78l1.42-1.42M14.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Config
+    </button>
+    <button class="nav-item" data-tab="auth" id="navAuth">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="4" y="9" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="13.5" r="1" fill="currentColor"/></svg>
+      Authorization
+    </button>
+    <button class="nav-item locked" data-tab="access" id="navAccess">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M3 10h14M3 6h14M3 14h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Access
+      <span class="lock-icon">
+        <svg viewBox="0 0 12 12" fill="none"><rect x="2" y="5.5" width="8" height="5.5" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M4 5.5V4a2 2 0 014 0v1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </span>
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="footer-label">HEXA MongoDB Lab</div>
+    <div class="footer-sub">local research tool</div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ═══════════════ CONFIG TAB ═══════════════ -->
+  <section class="tab-panel active" id="tab-config">
+    <div class="panel-header">
+      <div class="panel-eyebrow">01 / CONFIG</div>
+      <h1 class="panel-title">Target Configuration</h1>
+      <p class="panel-desc">Set your target host, credentials, and wordlists before running any modules.</p>
+    </div>
+
+    <div class="cards-grid">
+
+      <!-- Connection Settings -->
+      <div class="card">
+        <div class="card-titlebar">
+          <span class="card-titlebar-dot r"></span>
+          <span class="card-titlebar-dot y"></span>
+          <span class="card-titlebar-dot g"></span>
+          <span class="card-titlebar-name">connection.conf</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Target IP</label>
+              <input type="text" id="cfgIp" placeholder="127.0.0.1" />
+            </div>
+            <div class="form-group narrow">
+              <label>Port</label>
+              <input type="text" id="cfgPort" placeholder="27017" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Authentication DB <span class="label-hint">optional</span></label>
+            <input type="text" id="cfgAuthDb" placeholder="admin" />
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-label">Require Authentication</label>
+            <label class="toggle">
+              <input type="checkbox" id="cfgAuthRequired" />
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credentials -->
+      <div class="card">
+        <div class="card-titlebar">
+          <span class="card-titlebar-dot r"></span>
+          <span class="card-titlebar-dot y"></span>
+          <span class="card-titlebar-dot g"></span>
+          <span class="card-titlebar-name">credentials.conf</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Username <span class="label-hint">single target</span></label>
+            <input type="text" id="cfgUsername" placeholder="admin" />
+          </div>
+          <div class="form-group">
+            <label>Password <span class="label-hint">single target</span></label>
+            <input type="password" id="cfgPassword" placeholder="••••••••" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Wordlists -->
+      <div class="card full-width">
+        <div class="card-titlebar">
+          <span class="card-titlebar-dot r"></span>
+          <span class="card-titlebar-dot y"></span>
+          <span class="card-titlebar-dot g"></span>
+          <span class="card-titlebar-name">wordlists.conf</span>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username List <span class="label-hint">one per line</span></label>
+              <textarea id="cfgUserList" placeholder="admin&#10;root&#10;user&#10;hexa" rows="6"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Password List <span class="label-hint">one per line</span></label>
+              <textarea id="cfgPassList" placeholder="password&#10;123456&#10;admin123&#10;letmein" rows="6"></textarea>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:0.75rem">
+            <div class="form-group">
+              <label>Upload Username File</label>
+              <div class="file-drop" id="userFileDrop">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 13V7M10 7l-3 3M10 7l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14v1a2 2 0 002 2h10a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Drop .txt file or <label class="file-link">browse<input type="file" accept=".txt" id="userFileInput"></label></span>
+                <span class="file-name" id="userFileName"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Upload Password File</label>
+              <div class="file-drop" id="passFileDrop">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M10 13V7M10 7l-3 3M10 7l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14v1a2 2 0 002 2h10a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span>Drop .txt file or <label class="file-link">browse<input type="file" accept=".txt" id="passFileInput"></label></span>
+                <span class="file-name" id="passFileName"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="resetConfig()">Reset</button>
+      <button class="btn btn-primary" onclick="saveConfig()">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M2 8l4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Save Config
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════ AUTH TAB ═══════════════ -->
+  <section class="tab-panel" id="tab-auth">
+    <div class="panel-header">
+      <div class="panel-eyebrow">02 / AUTHORIZATION</div>
+      <h1 class="panel-title">Gain Access</h1>
+      <p class="panel-desc">Use configured credentials or wordlists to authenticate against the target.</p>
+    </div>
+
+    <!-- Module selector -->
+    <div class="module-grid">
+
+      <div class="module-card" id="modDirect" onclick="selectModule('direct')">
+        <div class="module-icon">⚡</div>
+        <div class="module-name">Direct Login</div>
+        <div class="module-desc">Single credential attempt using configured username + password</div>
+      </div>
+
+      <div class="module-card" id="modBrute" onclick="selectModule('bruteforce')">
+        <div class="module-icon">🔁</div>
+        <div class="module-name">Brute Force</div>
+        <div class="module-desc">Iterate every combination from username and password wordlists</div>
+      </div>
+
+      <div class="module-card" id="modNoSQL" onclick="selectModule('nosql')">
+        <div class="module-icon">💉</div>
+        <div class="module-name">NoSQL Injection</div>
+        <div class="module-desc">Attempt auth bypass using MongoDB operator injection ($ne, $gt, $regex)</div>
+      </div>
+
+      <div class="module-card" id="modAnon" onclick="selectModule('anon')">
+        <div class="module-icon">👁</div>
+        <div class="module-name">Anonymous Access</div>
+        <div class="module-desc">Test if the instance allows unauthenticated connections</div>
+      </div>
+
+    </div>
+
+    <!-- Run panel -->
+    <div class="card" id="authRunPanel" style="margin-top:1.5rem">
+      <div class="card-titlebar">
+        <span class="card-titlebar-dot r"></span>
+        <span class="card-titlebar-dot y"></span>
+        <span class="card-titlebar-dot g"></span>
+        <span class="card-titlebar-name" id="authModuleLabel">select a module above</span>
+      </div>
+      <div class="card-body">
+        <div class="config-summary" id="authConfigSummary">
+          <div class="summary-item"><span>Host</span><strong id="sumHost">—</strong></div>
+          <div class="summary-item"><span>Port</span><strong id="sumPort">—</strong></div>
+          <div class="summary-item"><span>Module</span><strong id="sumModule">—</strong></div>
+          <div class="summary-item"><span>Wordlist</span><strong id="sumWordlist">—</strong></div>
+        </div>
+
+        <!-- Brute force options -->
+        <div id="bruteOptions" style="display:none;margin-bottom:1rem">
+          <div class="form-row">
+            <div class="form-group narrow">
+              <label>Threads</label>
+              <input type="number" id="bruteThreads" value="4" min="1" max="32" />
+            </div>
+            <div class="form-group narrow">
+              <label>Delay (ms)</label>
+              <input type="number" id="bruteDelay" value="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Stop on first hit</label>
+              <label class="toggle" style="margin-top:0.5rem">
+                <input type="checkbox" id="bruteStopFirst" checked />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal" id="authTerminal">
+          <div class="term-line dim">$ hexa-lab ready — select a module and run</div>
+        </div>
+
+        <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+          <div class="progress-bar" id="progressBar"></div>
+          <span class="progress-label" id="progressLabel">0%</span>
+        </div>
+
+        <div class="action-bar" style="margin-top:1rem">
+          <button class="btn btn-ghost" onclick="clearAuthTerminal()">Clear</button>
+          <button class="btn btn-danger" id="stopBtn" style="display:none" onclick="stopAttack()">
+            ■ Stop
+          </button>
+          <button class="btn btn-primary" id="runBtn" onclick="runAuthModule()" disabled>
+            ▶ Run Module
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ACCESS TAB ═══════════════ -->
+  <section class="tab-panel" id="tab-access">
+    <div class="panel-header">
+      <div class="panel-eyebrow">03 / ACCESS</div>
+      <h1 class="panel-title">Database Access</h1>
+      <p class="panel-desc">Connected. Browse, modify, and manage the target MongoDB instance.</p>
+    </div>
+
+    <!-- DB / Collection picker -->
+    <div class="db-bar">
+      <div class="db-select-wrap">
+        <label>Database</label>
+        <select id="dbSelect" onchange="loadCollections()">
+          <option value="">— select —</option>
+        </select>
+      </div>
+      <div class="db-select-wrap">
+        <label>Collection</label>
+        <select id="colSelect" onchange="loadDocuments()">
+          <option value="">— select —</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost small" onclick="refreshDbs()">
+        <svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><path d="M2 8a6 6 0 016-6 6 6 0 014.24 1.76L14 2M14 2v4h-4M14 8a6 6 0 01-6 6 6 6 0 01-4.24-1.76L2 14M2 14v-4h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh
+      </button>
+    </div>
+
+    <!-- Access module tabs -->
+    <div class="access-tabs">
+      <button class="access-tab active" data-access="browse" onclick="switchAccess(this,'browse')">Browse Data</button>
+      <button class="access-tab" data-access="insert" onclick="switchAccess(this,'insert')">Insert</button>
+      <button class="access-tab" data-access="users" onclick="switchAccess(this,'users')">Users & DBs</button>
+      <button class="access-tab" data-access="nosql" onclick="switchAccess(this,'nosql')">NoSQL Inject</button>
+      <button class="access-tab danger-tab" data-access="danger" onclick="switchAccess(this,'danger')">⚠ Danger Zone</button>
+    </div>
+
+    <!-- BROWSE DATA -->
+    <div class="access-panel active" id="access-browse">
+      <div class="browse-toolbar">
+        <input type="text" id="filterQuery" placeholder='Filter: {"key": "value"}' style="flex:1" />
+        <button class="btn btn-ghost small" onclick="loadDocuments()">Apply</button>
+        <div class="download-wrap">
+          <button class="btn btn-ghost small" onclick="toggleDownload()">
+            ↓ Export
+            <svg viewBox="0 0 10 10" fill="none" style="width:9px;height:9px;margin-left:2px"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <div class="download-dropdown" id="downloadDropdown">
+            <button onclick="downloadData('json')">JSON</button>
+            <button onclick="downloadData('csv')">CSV</button>
+            <button onclick="downloadData('txt')">TXT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-count" id="docCount"></div>
+
+      <div class="data-table-wrap">
+        <table class="data-table" id="dataTable">
+          <thead id="dataTableHead"></thead>
+          <tbody id="dataTableBody">
+            <tr><td colspan="99" class="table-empty">Select a database and collection to browse documents.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Selected doc detail -->
+      <div class="doc-detail" id="docDetail" style="display:none">
+        <div class="doc-detail-header">
+          <span>Document</span>
+          <button onclick="closeDocDetail()" class="btn btn-ghost small">✕ Close</button>
+        </div>
+        <div class="doc-actions">
+          <button class="btn btn-ghost small" onclick="editDoc()">Edit</button>
+          <button class="btn btn-danger small" onclick="deleteDoc()">Delete</button>
+        </div>
+        <pre class="doc-json" id="docJson"></pre>
+      </div>
+    </div>
+
+    <!-- INSERT -->
+    <div class="access-panel" id="access-insert">
+      <div class="form-group">
+        <label>JSON Document <span class="label-hint">insert into selected collection</span></label>
+        <textarea id="insertDoc" rows="10" placeholder='{&#10;  "name": "example",&#10;  "value": 42&#10;}'></textarea>
+      </div>
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="document.getElementById('insertDoc').value=''">Clear</button>
+        <button class="btn btn-primary" onclick="insertDocument()">Insert Document</button>
+      </div>
+      <div class="terminal" id="insertTerminal" style="margin-top:1rem;min-height:60px"></div>
+    </div>
+
+    <!-- USERS & DBS -->
+    <div class="access-panel" id="access-users">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-titlebar">
+            <span class="card-titlebar-dot r"></span><span class="card-titlebar-dot y"></span><span class="card-titlebar-dot g"></span>
+            <span class="card-titlebar-name">databases</span>
+            <button class="titlebar-btn" onclick="loadAllDbs()">refresh</button>
+          </div>
+          <div class="card-body">
+            <div class="item-list" id="dbList"><div class="list-empty">Not loaded</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-titlebar">
+            <span class="card-titlebar-dot r"></span><span class="card-titlebar-dot y"></span><span class="card-titlebar-dot g"></span>
+            <span class="card-titlebar-name">users</span>
+            <button class="titlebar-btn" onclick="loadAllUsers()">refresh</button>
+          </div>
+          <div class="card-body">
+            <div class="item-list" id="userList"><div class="list-empty">Not loaded</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="terminal" id="usersTerminal" style="margin-top:1rem;min-height:60px"></div>
+    </div>
+
+    <!-- NOSQL INJECT -->
+    <div class="access-panel" id="access-nosql">
+      <div class="info-box">
+        <span class="info-tag">INFO</span>
+        Test NoSQL injection payloads against a collection query. Results will show how MongoDB responds to operator abuse.
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Field</label>
+          <input type="text" id="injectField" placeholder="username" />
+        </div>
+        <div class="form-group">
+          <label>Payload</label>
+          <select id="injectPayload" onchange="updateInjectPreview()">
+            <option value='{"$ne": null}'>$ne null — match any</option>
+            <option value='{"$ne": "x"}'>$ne "x" — not equal</option>
+            <option value='{"$gt": ""}'>$gt "" — greater than empty</option>
+            <option value='{"$regex": ".*"}'>$regex .* — match all</option>
+            <option value='{"$exists": true}'>$exists true</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="customPayloadWrap" style="display:none">
+        <label>Custom Payload (JSON)</label>
+        <input type="text" id="customPayload" placeholder='{"$ne": "x"}' />
+      </div>
+      <div class="form-group">
+        <label>Query Preview</label>
+        <div class="code-preview" id="injectPreview">{ "username": {"$ne": null} }</div>
+      </div>
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="runInjection()">Run Injection</button>
+      </div>
+      <div class="terminal" id="injectTerminal" style="margin-top:1rem"></div>
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="access-panel" id="access-danger">
+      <div class="danger-banner">
+        <svg viewBox="0 0 20 20" fill="none" style="width:20px;height:20px;flex-shrink:0"><path d="M9.13 3.4L2.35 15a1 1 0 00.87 1.5h13.56a1 1 0 00.87-1.5L10.87 3.4a1 1 0 00-1.74 0z" stroke="#ff4d6a" stroke-width="1.5"/><path d="M10 8v4M10 14.5v.5" stroke="#ff4d6a" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Actions here are <strong>destructive and irreversible.</strong> Operate on your local lab only.
+      </div>
+
+      <div class="danger-grid">
+
+        <div class="danger-card">
+          <div class="danger-card-title">Delete Selected Document</div>
+          <div class="danger-card-desc">Removes the currently selected document from the active collection.</div>
+          <div class="form-group" style="margin-bottom:0.75rem">
+            <label>Document ID</label>
+            <input type="text" id="deleteDocId" placeholder="64f3a..." />
+          </div>
+          <button class="btn btn-danger small" onclick="dangerDeleteDoc()">Delete Document</button>
+        </div>
+
+        <div class="danger-card">
+          <div class="danger-card-title">Delete All Documents</div>
+          <div class="danger-card-desc">Wipes all documents in the selected collection. Schema is preserved.</div>
+          <button class="btn btn-danger small" onclick="dangerDeleteAll()">Delete All in Collection</button>
+        </div>
+
+        <div class="danger-card">
+          <div class="danger-card-title">Drop Collection</div>
+          <div class="danger-card-desc">Completely removes the selected collection including all documents and indexes.</div>
+          <button class="btn btn-danger small" onclick="dangerDropCollection()">Drop Collection</button>
+        </div>
+
+        <div class="danger-card">
+          <div class="danger-card-title">Drop Database</div>
+          <div class="danger-card-desc">Permanently deletes the entire selected database and all its contents.</div>
+          <button class="btn btn-danger small" onclick="dangerDropDatabase()">Drop Database</button>
+        </div>
+
+        <div class="danger-card">
+          <div class="danger-card-title">Create Backdoor User</div>
+          <div class="danger-card-desc">Inserts a new admin user into the admin database for persistent access.</div>
+          <div class="form-row" style="margin-bottom:0.75rem">
+            <div class="form-group"><label>Username</label><input type="text" id="backdoorUser" placeholder="svc_admin" /></div>
+            <div class="form-group"><label>Password</label><input type="password" id="backdoorPass" placeholder="••••••••" /></div>
+          </div>
+          <button class="btn btn-danger small" onclick="dangerBackdoor()">Create Backdoor User</button>
+        </div>
+
+        <div class="danger-card">
+          <div class="danger-card-title">Escalate Privileges</div>
+          <div class="danger-card-desc">Attempt to grant the connected user root / dbOwner role on all databases.</div>
+          <div class="form-group" style="margin-bottom:0.75rem">
+            <label>Target User</label>
+            <input type="text" id="escalateUser" placeholder="username to escalate" />
+          </div>
+          <button class="btn btn-danger small" onclick="dangerEscalate()">Escalate</button>
+        </div>
+
+      </div>
+
+      <div class="terminal" id="dangerTerminal" style="margin-top:1.5rem"></div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
